@@ -1,0 +1,6 @@
+[server]
+address = "localhost"
+port = 9555
+
+[browser]
+gatherUsageStats = false
