@@ -92,39 +92,39 @@ sequenceDiagram
     autonumber
     actor User
     participant UI as Streamlit UI
-    participant Ingest as Ingestion & OCR
-    participant Cache as Local Cache
-    participant Answer as Search & Memory
+    participant Ingest as Ingest & OCR
+    participant Cache as Cache
+    participant Search as Search
     participant Gemini as Gemini API
 
-    rect rgb(236, 253, 245)
-        Note over User,Cache: Step 1 — Load or Index PDFs
+    rect rgba(16, 185, 129, 0.14)
+        Note over User,Gemini: Step 1 — Load or Index PDFs
         User->>UI: Upload PDF(s) or click Load
-        UI->>Ingest: Check SHA-256 index ID
-        Ingest->>Cache: Already saved?
-        alt Cache hit (fast)
-            Cache-->>Ingest: Return saved chunks & vectors
-        else Cache miss (first time)
-            Ingest->>Ingest: Read text (pypdf)
-            opt Scanned page & OCR enabled
-                Ingest->>Gemini: Transcribe blank page (Vision OCR)
-                Gemini-->>Ingest: Extracted page text
+        UI->>Ingest: Check SHA-256 ID
+        Ingest->>Cache: Saved?
+        alt Cache hit (instant)
+            Cache-->>Ingest: Chunks + vectors
+        else Cache miss
+            Ingest->>Ingest: Extract text (pypdf)
+            opt Scanned page + OCR on
+                Ingest->>Gemini: Vision OCR (page bytes)
+                Gemini-->>Ingest: Transcribed text
             end
-            Ingest->>Ingest: Chunk (150w / 30w overlap) & embed
-            Ingest->>Cache: Save JSON + NPZ to index_cache/
+            Ingest->>Ingest: Chunk & embed
+            Ingest->>Cache: Save JSON + NPZ
         end
         Ingest-->>UI: Ready to chat
     end
 
-    rect rgb(239, 246, 255)
+    rect rgba(59, 130, 246, 0.14)
         Note over User,Gemini: Step 2 — Ask Questions & Get Citations
-        User->>UI: Ask question (or follow-up)
-        UI->>Answer: Pass question + last 3 turns
-        Answer->>Answer: Expand short follow-up & find top 4 chunks
-        Answer->>Gemini: Send 4 chunks + history + strict citation rules
-        Gemini-->>Answer: Cited answer (or "I don't know...")
-        Answer-->>UI: Answer + 4 source chunks
-        UI-->>User: Display answer + expandable "Text used"
+        User->>UI: Ask question / follow-up
+        UI->>Search: Question + last 3 turns
+        Search->>Search: Top 4 cosine match
+        Search->>Gemini: Context + history + RULES
+        Gemini-->>Search: Cited answer or refusal
+        Search-->>UI: Reply + 4 source chunks
+        UI-->>User: Answer + "Text used" proof
     end
 ```
 
