@@ -4,8 +4,9 @@ venv/
 __pycache__/
 *.py[cod]
 
-# Local documents
+# Local documents and saved vector indexes
 *.pdf
+index_cache/
 
 # Local project report/spec (kept local, not pushed)
 REPORT.md

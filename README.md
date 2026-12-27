@@ -25,10 +25,12 @@ Upload one or more PDFs, ask questions in plain English, and get grounded answer
 | Feature | What it does |
 | --- | --- |
 | **Multi-PDF Upload** | Upload one or more text-based PDFs simultaneously from the browser. |
-| **Session-Cached Index** | Parses and embeds uploaded files once per file set in `st.session_state` so questions stay fast. |
+| **Persistent Saved Index** | Saves extracted chunks (JSON) and normalized vectors (compressed NPZ) to `index_cache/` so previously indexed PDFs load instantly across sessions without re-embedding. |
+| **Session-Cached Index** | Parses and embeds uploaded files once per unique content hash (SHA-256) in `st.session_state` so follow-up questions stay fast. |
 | **Overlapping Chunking** | Splits pages into 150-word chunks with a 30-word overlap so sentences across boundaries stay intact. |
 | **Semantic Vector Search** | Computes normalized `all-MiniLM-L6-v2` embeddings and ranks the top `k = 4` chunks via dot product (cosine similarity). |
 | **Grounded Citations** | Instructs Gemini to answer **only** from the retrieved text, cite file + page, and refuse to guess when missing. |
+| **Multi-turn Chat Memory** | Keeps conversation history per upload set and resolves short follow-up questions with the previous turn while staying strictly grounded. |
 | **Expandable Source View** | Shows every retrieved chunk and its exact file/page under **"Text used"** for quick fact-checking. |
 | **Local-Only Server** | Bound strictly to `localhost:9555` with Streamlit telemetry disabled. |
 
@@ -44,7 +46,7 @@ flowchart TD
         A["Upload PDFs (Streamlit UI)"] --> B["Extract Text Page by Page (pypdf)"]
         B --> C["Split into Overlapping Chunks (150 words, 30 overlap)"]
         C --> D["Generate Normalized Embeddings (all-MiniLM-L6-v2)"]
-        D --> E["Cache Chunks and Vectors in Session State"]
+        D --> E["Save to index_cache/ (JSON + NPZ) & Session State"]
     end
 
     subgraph QA["2. Question Answering (src/answer.py)"]
@@ -109,7 +111,7 @@ DocuQuery-Document-Q-A-Chatbot-with-Page-Citations/
 │   └── answer.py          # Similarity search and Gemini answer generation
 ├── app.py                 # Streamlit chat interface
 ├── .env.example           # Environment variable template
-├── .gitignore             # Ignores .env, venv/, PDFs, cache files, and local docs
+├── .gitignore             # Ignores .env, venv/, PDFs, index_cache/, and local docs
 ├── LICENSE
 ├── README.md
 └── requirements.txt       # Python dependencies
@@ -204,7 +206,7 @@ Open **`http://localhost:9555`** in your browser. Press `Ctrl+C` to stop the ser
 
 - **Local hosting only:** The app binds to `localhost:9555` so other devices on your network cannot reach it.
 - **Network usage:** Internet is still required once to download the `all-MiniLM-L6-v2` embedding model from Hugging Face, and each question sends your question + the top matching PDF chunks to the Google Gemini API.
-- **Secrets protection:** Never commit `.env` or API keys — `.env`, `venv/`, and `*.pdf` are excluded via `.gitignore`.
+- **Secrets protection:** Never commit `.env` or API keys — `.env`, `venv/`, `*.pdf`, and `index_cache/` are excluded via `.gitignore`.
 - **Document sensitivity:** Use only non-private documents with external APIs.
 
 ---
@@ -243,9 +245,9 @@ To benchmark accuracy on your own PDFs:
 - [x] Grounded Gemini answers with file and page citations (`gemini-2.5-flash`)
 - [x] Local Streamlit chat UI with expandable source passages (`app.py`, port `9555`)
 - [x] Live smoke tests for chunking, retrieval, grounding, and refusal behavior
-- [ ] Multi-turn conversation memory
+- [x] Multi-turn conversation memory (with `"Clear chat"` and follow-up retrieval)
 - [ ] OCR support for scanned PDFs
-- [ ] Persistent saved index / vector database
+- [x] Persistent saved index (`index_cache/` with safe JSON + compressed NPZ storage and sidebar loader)
 
 ---
 
