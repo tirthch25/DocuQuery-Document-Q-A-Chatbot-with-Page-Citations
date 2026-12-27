@@ -39,70 +39,93 @@ Upload text-based **or scanned** PDFs, ask multi-turn questions in plain English
 
 ## Workflow
 
-### Full RAG + OCR + Cache Pipeline
+How DocuQuery works from **PDF upload** to **cited answer**:
 
 ```mermaid
-flowchart TD
-    subgraph Indexing["1. Document Indexing & Caching (src/ingest.py)"]
-        A["Upload PDFs (Streamlit UI)"] --> B["Compute SHA-256 Index ID (names, bytes, chunk settings)"]
-        B --> C{"Saved in index_cache/?"}
-        C -- "Yes (cache hit)" --> H["Load Chunks (JSON) & Vectors (NPZ)"]
-        C -- "No (cache miss)" --> D["Extract Text Page by Page (pypdf)"]
-        D --> E{"Blank / scanned page?"}
-        E -- "Yes + OCR enabled" --> F["Transcribe Page via Gemini Vision OCR"]
-        E -- "No (text found)" --> G["Split into 150-word Chunks (30-word overlap)"]
-        F --> G
-        G --> I["Generate Normalized Embeddings (all-MiniLM-L6-v2)"]
-        I --> J["Save Chunks & Vectors to index_cache/"]
-        J --> H
+flowchart TB
+    classDef user fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#1E3A8A
+    classDef check fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#78350F
+    classDef ai fill:#EDE9FE,stroke:#7C3AED,stroke-width:2px,color:#4C1D95
+    classDef store fill:#DCFCE7,stroke:#16A34A,stroke-width:2px,color:#14532D
+    classDef good fill:#CCFBF1,stroke:#0D9488,stroke-width:2px,color:#134E4A
+    classDef safe fill:#FEE2E2,stroke:#DC2626,stroke-width:2px,color:#7F1D1D
+    classDef step fill:#F1F5F9,stroke:#475569,stroke-width:1.8px,color:#0F172A
+
+    subgraph S1["1. Prepare Your PDFs (Runs Once)"]
+        A(["Upload PDF(s) or Load from Sidebar"]):::user
+        B{"Already Cached?"}:::check
+        C["Extract Text (pypdf) or Gemini OCR"]:::ai
+        D["Split into 150-Word Chunks (30 Overlap)"]:::step
+        E["Create Embeddings (all-MiniLM-L6-v2)"]:::ai
+        F[("Save to index_cache/ (JSON + NPZ)")]:::store
     end
 
-    subgraph QA["2. Multi-Turn Q&A (src/answer.py)"]
-        K["User Asks Question"] --> L["Build Search Query (expand short follow-ups)"]
-        L --> M["Embed Query (all-MiniLM-L6-v2)"]
-        M --> N["Cosine Similarity Search (dot product)"]
-        H --> N
-        N --> O["Select Top 4 Matching Chunks (k = 4)"]
-        O --> P["Send Context + Recent History + Question to Gemini"]
-        P --> Q["Render Cited Answer (or 'I don't know...')"]
-        O --> R["Show Retrieved Passages in 'Text used' Expander"]
+    subgraph S2["2. Understand & Search"]
+        G(["Ask a Question"]):::user
+        H["Add Previous Question (if Follow-up)"]:::step
+        I["Find Top 4 Matching Chunks"]:::step
     end
+
+    subgraph S3["3. Answer with Citations"]
+        J["Send Chunks + Last 3 Turns to Gemini"]:::ai
+        K{"In the PDF?"}:::check
+        L(["Cited Answer + 'Text used' Proof"]):::good
+        M(["Reply: 'I don't know based on these documents.'"]):::safe
+    end
+
+    A --> B
+    B -- "No (first time)" --> C --> D --> E --> F
+    B -- "Yes (instant)" --> I
+    F --> I
+
+    G --> H --> I --> J --> K
+    K -- "Yes" --> L
+    K -- "No" --> M
 ```
+
+> **In short:** PDFs are read once (with automatic Gemini OCR for scanned pages) and cached locally. Each question searches the best 4 matching passages and returns a grounded answer with the exact file name, page number, and source text — or `"I don't know based on these documents."`
 
 ### Runtime Sequence
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor User
-    participant UI as Streamlit (app.py)
-    participant Ingest as src/ingest.py
-    participant Cache as index_cache/
-    participant Answer as src/answer.py
-    participant Gemini as Google Gemini API
+    participant UI as Streamlit UI
+    participant Ingest as Ingestion & OCR
+    participant Cache as Local Cache
+    participant Answer as Search & Memory
+    participant Gemini as Gemini API
 
-    User->>UI: Upload PDF(s) or click "Load" in sidebar
-    UI->>Ingest: load_or_build_index(files, use_ocr)
-    Ingest->>Cache: Check <sha256_id>.json / .npz
-    alt Cache hit
-        Cache-->>Ingest: Return saved chunks, vectors, ocr_pages
-    else Cache miss
-        Ingest->>Ingest: pypdf text extraction
-        opt Scanned/blank page & OCR enabled
-            Ingest->>Gemini: Transcribe single-page PDF bytes
-            Gemini-->>Ingest: Extracted page text
+    rect rgb(236, 253, 245)
+        Note over User,Cache: Step 1 — Load or Index PDFs
+        User->>UI: Upload PDF(s) or click Load
+        UI->>Ingest: Check SHA-256 index ID
+        Ingest->>Cache: Already saved?
+        alt Cache hit (fast)
+            Cache-->>Ingest: Return saved chunks & vectors
+        else Cache miss (first time)
+            Ingest->>Ingest: Read text (pypdf)
+            opt Scanned page & OCR enabled
+                Ingest->>Gemini: Transcribe blank page (Vision OCR)
+                Gemini-->>Ingest: Extracted page text
+            end
+            Ingest->>Ingest: Chunk (150w / 30w overlap) & embed
+            Ingest->>Cache: Save JSON + NPZ to index_cache/
         end
-        Ingest->>Ingest: Chunk & embed (all-MiniLM-L6-v2)
-        Ingest->>Cache: Save JSON + compressed NPZ
+        Ingest-->>UI: Ready to chat
     end
-    Ingest-->>UI: Active index + status caption
 
-    User->>UI: Ask question (or short follow-up)
-    UI->>Answer: answer(question, chunks, vectors, history)
-    Answer->>Answer: Expand short follow-up + top k=4 cosine search
-    Answer->>Gemini: Context + recent history + strict grounding rules
-    Gemini-->>Answer: Cited answer (or refusal)
-    Answer-->>UI: Answer text + source chunks
-    UI-->>User: Display reply + expandable "Text used" citations
+    rect rgb(239, 246, 255)
+        Note over User,Gemini: Step 2 — Ask Questions & Get Citations
+        User->>UI: Ask question (or follow-up)
+        UI->>Answer: Pass question + last 3 turns
+        Answer->>Answer: Expand short follow-up & find top 4 chunks
+        Answer->>Gemini: Send 4 chunks + history + strict citation rules
+        Gemini-->>Answer: Cited answer (or "I don't know...")
+        Answer-->>UI: Answer + 4 source chunks
+        UI-->>User: Display answer + expandable "Text used"
+    end
 ```
 
 ---
