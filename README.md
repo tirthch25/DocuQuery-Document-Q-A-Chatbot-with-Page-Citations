@@ -2,19 +2,19 @@
 
 # DocuQuery
 
-### Document Q&A Chatbot with Exact Page Citations
+### Document Q&A Chatbot with Exact Page Citations, OCR & Persistent Caching
 
-Upload one or more PDFs, ask questions in plain English, and get grounded answers backed by exact **file names**, **page numbers**, and **source passages** — running locally on your machine.
+Upload text-based **or scanned** PDFs, ask multi-turn questions in plain English, and get grounded answers backed by exact **file names**, **page numbers**, and **source passages** — hosted locally on your machine with instant cross-session index reuse.
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![Gemini API](https://img.shields.io/badge/LLM-Google%20Gemini-4285F4?style=flat-square&logo=google&logoColor=white)](https://ai.google.dev/)
+[![Gemini API](https://img.shields.io/badge/LLM%20%26%20OCR-Google%20Gemini-4285F4?style=flat-square&logo=google&logoColor=white)](https://ai.google.dev/)
 [![Embeddings](https://img.shields.io/badge/Embeddings-all--MiniLM--L6--v2-FFD21E?style=flat-square&logo=huggingface&logoColor=black)](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
 [![License](https://img.shields.io/github/license/tirthch25/DocuQuery-Document-Q-A-Chatbot-with-Page-Citations?style=flat-square)](LICENSE)
 [![Last Commit](https://img.shields.io/github/last-commit/tirthch25/DocuQuery-Document-Q-A-Chatbot-with-Page-Citations?style=flat-square)](https://github.com/tirthch25/DocuQuery-Document-Q-A-Chatbot-with-Page-Citations/commits/main)
 [![Repo Size](https://img.shields.io/github/repo-size/tirthch25/DocuQuery-Document-Q-A-Chatbot-with-Page-Citations?style=flat-square)](https://github.com/tirthch25/DocuQuery-Document-Q-A-Chatbot-with-Page-Citations)
 
-**[Features](#-key-features)** · **[Workflow](#-workflow)** · **[Sample Output](#-sample-output)** · **[Quick Start](#-quick-start)** · **[Configuration](#-configuration)** · **[Troubleshooting](#-troubleshooting)** · **[Roadmap](#-roadmap)**
+**[Features](#-key-features)** · **[Workflow](#-workflow)** · **[Verified Demos](#-verified-demos)** · **[Architecture](#-architecture)** · **[Quick Start](#-quick-start)** · **[Configuration](#-configuration)** · **[Troubleshooting](#-troubleshooting)** · **[Roadmap](#-roadmap)**
 
 </div>
 
@@ -22,100 +22,126 @@ Upload one or more PDFs, ask questions in plain English, and get grounded answer
 
 ## Key Features
 
-| Feature | What it does |
+| Feature | How it helps |
 | --- | --- |
-| **Multi-PDF Upload** | Upload one or more text-based PDFs simultaneously from the browser. |
-| **Persistent Saved Index** | Saves extracted chunks (JSON) and normalized vectors (compressed NPZ) to `index_cache/` so previously indexed PDFs load instantly across sessions without re-embedding. |
-| **Session-Cached Index** | Parses and embeds uploaded files once per unique content hash (SHA-256) in `st.session_state` so follow-up questions stay fast. |
-| **Overlapping Chunking** | Splits pages into 150-word chunks with a 30-word overlap so sentences across boundaries stay intact. |
-| **Semantic Vector Search** | Computes normalized `all-MiniLM-L6-v2` embeddings and ranks the top `k = 4` chunks via dot product (cosine similarity). |
-| **Grounded Citations** | Instructs Gemini to answer **only** from the retrieved text, cite file + page, and refuse to guess when missing. |
-| **Multi-turn Chat Memory** | Keeps conversation history per upload set and resolves short follow-up questions with the previous turn while staying strictly grounded. |
-| **Expandable Source View** | Shows every retrieved chunk and its exact file/page under **"Text used"** for quick fact-checking. |
-| **Local-Only Server** | Bound strictly to `localhost:9555` with Streamlit telemetry disabled. |
+| **Multi-PDF Upload** | Upload one or multiple PDFs together and ask questions across all of them. |
+| **Gemini Vision OCR Fallback** | Automatically transcribes blank/scanned pages using Gemini Vision — normal text pages stay 100% local and free. |
+| **Persistent Saved Indexes** | Saves chunks (`JSON`) and normalized vectors (compressed `NPZ`) in `index_cache/` using SHA-256 content hashes so PDFs load instantly across sessions without re-embedding or re-running OCR. |
+| **Saved Indexes Sidebar** | Browse, **Load**, or **Delete** previously indexed PDFs directly from the sidebar without re-uploading. |
+| **Overlapping Chunking** | Splits each page into 150-word chunks with a 30-word overlap so sentences spanning boundaries stay intact. |
+| **Semantic Vector Search** | Embeds text with `all-MiniLM-L6-v2` and retrieves the top `k = 4` chunks via normalized dot product (cosine similarity). |
+| **Multi-turn Chat Memory** | Keeps the last 3 turns in prompt context and pairs short follow-up questions (≤ 8 words) with the previous question for better retrieval, with a one-click **Clear chat** button. |
+| **Grounded Citations & Refusal** | Instructs Gemini to answer **only** from retrieved context, cite file + page, and reply `"I don't know based on these documents."` when missing. |
+| **Expandable Source View** | Every answer includes a **"Text used"** expander showing the exact chunks, file names, and page numbers. |
+| **Local-Only Hosting** | Bound strictly to `localhost:9555` with Streamlit usage stats disabled and zero extra vector DB dependencies. |
 
 ---
 
 ## Workflow
 
-### RAG Pipeline Flowchart
+### Full RAG + OCR + Cache Pipeline
 
 ```mermaid
 flowchart TD
-    subgraph Indexing["1. Document Indexing (src/ingest.py)"]
-        A["Upload PDFs (Streamlit UI)"] --> B["Extract Text Page by Page (pypdf)"]
-        B --> C["Split into Overlapping Chunks (150 words, 30 overlap)"]
-        C --> D["Generate Normalized Embeddings (all-MiniLM-L6-v2)"]
-        D --> E["Save to index_cache/ (JSON + NPZ) & Session State"]
+    subgraph Indexing["1. Document Indexing & Caching (src/ingest.py)"]
+        A["Upload PDFs (Streamlit UI)"] --> B["Compute SHA-256 Index ID (names, bytes, chunk settings)"]
+        B --> C{"Saved in index_cache/?"}
+        C -- "Yes (cache hit)" --> H["Load Chunks (JSON) & Vectors (NPZ)"]
+        C -- "No (cache miss)" --> D["Extract Text Page by Page (pypdf)"]
+        D --> E{"Blank / scanned page?"}
+        E -- "Yes + OCR enabled" --> F["Transcribe Page via Gemini Vision OCR"]
+        E -- "No (text found)" --> G["Split into 150-word Chunks (30-word overlap)"]
+        F --> G
+        G --> I["Generate Normalized Embeddings (all-MiniLM-L6-v2)"]
+        I --> J["Save Chunks & Vectors to index_cache/"]
+        J --> H
     end
 
-    subgraph QA["2. Question Answering (src/answer.py)"]
-        F["User Asks a Question"] --> G["Embed Question (all-MiniLM-L6-v2)"]
-        G --> H["Cosine Similarity Search (dot product)"]
-        E --> H
-        H --> I["Select Top 4 Matching Chunks (k = 4)"]
-        I --> J["Send Context and Question to Google Gemini API"]
-        J --> K["Display Answer with File and Page Citations"]
-        I --> L["Show Retrieved Passages in 'Text used' Expander"]
+    subgraph QA["2. Multi-Turn Q&A (src/answer.py)"]
+        K["User Asks Question"] --> L["Build Search Query (expand short follow-ups)"]
+        L --> M["Embed Query (all-MiniLM-L6-v2)"]
+        M --> N["Cosine Similarity Search (dot product)"]
+        H --> N
+        N --> O["Select Top 4 Matching Chunks (k = 4)"]
+        O --> P["Send Context + Recent History + Question to Gemini"]
+        P --> Q["Render Cited Answer (or 'I don't know...')"]
+        O --> R["Show Retrieved Passages in 'Text used' Expander"]
     end
 ```
 
-### Request Sequence
+### Runtime Sequence
 
 ```mermaid
 sequenceDiagram
     actor User
     participant UI as Streamlit (app.py)
     participant Ingest as src/ingest.py
+    participant Cache as index_cache/
     participant Answer as src/answer.py
     participant Gemini as Google Gemini API
 
-    User->>UI: Upload PDF file(s)
-    UI->>Ingest: build_index(files)
-    Ingest-->>UI: chunks, normalized vectors (cached in session_state)
-    User->>UI: Submit question
-    UI->>Answer: answer(question, chunks, vectors)
-    Answer->>Answer: search() top k=4 chunks by dot product
-    Answer->>Gemini: Context + Question + strict grounding rules
-    Gemini-->>Answer: Cited answer (or "I don't know...")
-    Answer-->>UI: answer text, source chunks
-    UI-->>User: Render answer + expandable "Text used" citations
+    User->>UI: Upload PDF(s) or click "Load" in sidebar
+    UI->>Ingest: load_or_build_index(files, use_ocr)
+    Ingest->>Cache: Check <sha256_id>.json / .npz
+    alt Cache hit
+        Cache-->>Ingest: Return saved chunks, vectors, ocr_pages
+    else Cache miss
+        Ingest->>Ingest: pypdf text extraction
+        opt Scanned/blank page & OCR enabled
+            Ingest->>Gemini: Transcribe single-page PDF bytes
+            Gemini-->>Ingest: Extracted page text
+        end
+        Ingest->>Ingest: Chunk & embed (all-MiniLM-L6-v2)
+        Ingest->>Cache: Save JSON + compressed NPZ
+    end
+    Ingest-->>UI: Active index + status caption
+
+    User->>UI: Ask question (or short follow-up)
+    UI->>Answer: answer(question, chunks, vectors, history)
+    Answer->>Answer: Expand short follow-up + top k=4 cosine search
+    Answer->>Gemini: Context + recent history + strict grounding rules
+    Gemini-->>Answer: Cited answer (or refusal)
+    Answer-->>UI: Answer text + source chunks
+    UI-->>User: Display reply + expandable "Text used" citations
 ```
 
 ---
 
-## Sample Output
+## Verified Demos
 
-Verified against sample handbook passages using `all-MiniLM-L6-v2` retrieval and `gemini-2.5-flash`:
+All results below come from real local test runs using `all-MiniLM-L6-v2` and `gemini-2.5-flash`:
 
-> **Question (answerable):** *What is the minimum attendance for exams?*
->
-> **Answer:** The minimum attendance required to sit for final exams is 75 percent `(handbook.pdf, page 5)`.
->
-> **Top retrieved source:** `handbook.pdf, page 5`
-
-> **Question (not in document):** *What is the parking fee for bicycles?*
->
-> **Answer:** `I don't know based on these documents.`
+| Scenario | Input | Output |
+| --- | --- | --- |
+| **Cited Q&A** | *"What is the minimum attendance for exams?"* | `The minimum attendance required to sit for final exams is 75 percent (handbook.pdf, page 5).` *(Top source: `handbook.pdf, page 5`)* |
+| **Grounded Refusal** | *"What is the parking fee for bicycles?"* | `I don't know based on these documents.` |
+| **Multi-turn Follow-up** | Turn 1: *"What is the hostel curfew on weekdays?"* → Turn 2: *"And what about on weekends?"* | Turn 1: `10 PM (handbook.pdf, page 9).` → Turn 2: `The hostel curfew on weekends is extended to 11 PM (handbook.pdf, page 9).` |
+| **Scanned PDF OCR** | Image-only PDF (`pypdf` extracted empty text) | Run 1: Transcribed `"Library Hours: Open Monday to Friday, 8 AM to 6 PM."` (`from_cache=False`, `ocr_pages=1`). Run 2: `from_cache=True`, `ocr_pages=1`. |
 
 ---
 
-## Project Structure
+## Architecture
 
 ```text
 DocuQuery-Document-Q-A-Chatbot-with-Page-Citations/
 ├── .streamlit/
-│   └── config.toml        # Local-only Streamlit config (localhost:9555)
+│   └── config.toml        # Local-only Streamlit server config (localhost:9555)
 ├── src/
-│   ├── ingest.py          # PDF text extraction, chunking, and embedding index
-│   └── answer.py          # Similarity search and Gemini answer generation
-├── app.py                 # Streamlit chat interface
-├── .env.example           # Environment variable template
-├── .gitignore             # Ignores .env, venv/, PDFs, index_cache/, and local docs
+│   ├── ingest.py          # PDF parsing, Gemini OCR fallback, chunking, embeddings & disk cache
+│   └── answer.py          # Follow-up query expansion, similarity search & grounded Gemini Q&A
+├── app.py                 # Streamlit UI, Saved indexes sidebar, OCR toggle & chat history
+├── .env.example           # Environment variable template (GEMINI_API_KEY, GEMINI_MODEL)
+├── .gitignore             # Excludes .env, venv/, *.pdf, index_cache/, and local docs
 ├── LICENSE
 ├── README.md
-└── requirements.txt       # Python dependencies
+└── requirements.txt       # Minimal Python dependency list (no vector DB required)
 ```
+
+| Module | Key Functions | Responsibility |
+| --- | --- | --- |
+| **`app.py`** | `clear_chat`, `activate_saved_index`, `remove_saved_index` | Renders the upload panel, OCR toggle, **Saved indexes** sidebar, active status caption, and multi-turn chat interface. |
+| **`src/ingest.py`** | `chunk_text`, `ocr_pdf_page`, `compute_index_id`, `save_index`, `load_index`, `list_saved_indexes`, `delete_saved_index`, `load_or_build_index` | Extracts text (with Gemini Vision OCR fallback for blank pages), embeds chunks, and manages safe `JSON` + `NPZ` caching in `index_cache/`. |
+| **`src/answer.py`** | `search`, `build_search_query`, `format_history`, `answer` | Expands short follow-ups, ranks top-`k` chunks via dot product, formats recent chat history, and queries Gemini with strict citation rules. |
 
 ---
 
@@ -123,10 +149,10 @@ DocuQuery-Document-Q-A-Chatbot-with-Page-Citations/
 
 ### 1. Prerequisites
 
-- Python **3.10+** (verified on Python **3.14**)
-- A Gemini API key from [Google AI Studio](https://aistudio.google.com/) (review its free limits and data terms)
+- **Python 3.10+** (verified on Python **3.14**)
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/) (review its free-tier limits and data terms)
 
-### 2. Set up the environment
+### 2. Install Dependencies
 
 <details open>
 <summary><b>Windows (PowerShell)</b></summary>
@@ -152,22 +178,22 @@ cp .env.example .env
 
 </details>
 
-### 3. Add your API key and model name
+### 3. Configure `.env`
 
-Open `.env` and fill in your credentials (verified working with `gemini-2.5-flash`):
+Fill in your Gemini API key and model name (verified with `gemini-2.5-flash`):
 
 ```env
 GEMINI_API_KEY=your_key
 GEMINI_MODEL=gemini-2.5-flash
 ```
 
-### 4. Launch locally
+### 4. Run Locally
 
 ```bash
 streamlit run app.py
 ```
 
-Open **`http://localhost:9555`** in your browser. Press `Ctrl+C` to stop the server.
+Open **`http://localhost:9555`** in your browser. Press `Ctrl+C` in the terminal to stop the server.
 
 ---
 
@@ -179,24 +205,34 @@ Open **`http://localhost:9555`** in your browser. Press `Ctrl+C` to stop the ser
 | Parameter | Default | Location | Purpose |
 | --- | --- | --- | --- |
 | `address` | `"localhost"` | `.streamlit/config.toml` | Restricts access to your computer |
-| `port` | `9555` | `.streamlit/config.toml` | Local port for the Streamlit app |
+| `port` | `9555` | `.streamlit/config.toml` | Local port for the web app |
 | `gatherUsageStats` | `false` | `.streamlit/config.toml` | Disables Streamlit telemetry |
+| `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | `src/ingest.py` | Local embedding model (downloaded once) |
+| `INDEX_DIR` | `index_cache` | `src/ingest.py` | Folder storing cached `JSON` + `NPZ` indexes |
 | `size` | `150` words | `src/ingest.py` | Words per text chunk |
-| `overlap` | `30` words | `src/ingest.py` | Shared words between adjacent chunks |
-| `embedder` | `all-MiniLM-L6-v2` | `src/ingest.py` | Embedding model downloaded on first run |
-| `k` | `4` chunks | `src/answer.py` | Top chunks passed to Gemini as context |
+| `overlap` | `30` words | `src/ingest.py` | Overlapping words between adjacent chunks |
+| `use_ocr` | `True` | `app.py` / `src/ingest.py` | Toggle Gemini Vision OCR for blank/scanned pages |
+| `k` | `4` chunks | `src/answer.py` | Closest chunks passed to Gemini as context |
+| `max_messages` | `6` (3 turns) | `src/answer.py` | Recent chat messages included in prompt context |
 
 </details>
 
 <details>
 <summary><b>Tech Stack</b></summary>
 
-- **Frontend / App Server:** `streamlit`
-- **PDF Text Extraction:** `pypdf`
+- **UI & Server:** `streamlit`
+- **PDF Processing:** `pypdf` (`PdfReader` + `PdfWriter` for single-page OCR)
 - **Embeddings:** `sentence-transformers` (`all-MiniLM-L6-v2`)
-- **Vector Similarity:** `numpy` (normalized dot product)
-- **LLM Generation:** `google-genai` (Google Gemini API)
-- **Environment Config:** `python-dotenv`
+- **Vector Search & Storage:** `numpy` (normalized dot product + compressed `.npz`) & `json`
+- **LLM & Vision OCR:** `google-genai` (Google Gemini API)
+- **Config:** `python-dotenv`
+
+</details>
+
+<details>
+<summary><b>Why no external vector database?</b></summary>
+
+For personal/study PDF collections, storing normalized `float32` embeddings in compressed `NPZ` (`allow_pickle=False`) with chunk metadata in `JSON` keeps the project lightweight, safe, inspectable, and free of database setup or `pickle` security risks. Switching to a vector database (e.g., FAISS/Chroma/pgvector) is only needed at much larger scale.
 
 </details>
 
@@ -204,10 +240,10 @@ Open **`http://localhost:9555`** in your browser. Press `Ctrl+C` to stop the ser
 
 ## Privacy & Safety
 
-- **Local hosting only:** The app binds to `localhost:9555` so other devices on your network cannot reach it.
-- **Network usage:** Internet is still required once to download the `all-MiniLM-L6-v2` embedding model from Hugging Face, and each question sends your question + the top matching PDF chunks to the Google Gemini API.
-- **Secrets protection:** Never commit `.env` or API keys — `.env`, `venv/`, `*.pdf`, and `index_cache/` are excluded via `.gitignore`.
-- **Document sensitivity:** Use only non-private documents with external APIs.
+- **Local hosting only:** Bound to `localhost:9555`, so other devices on your network cannot access the app.
+- **External API usage:** On first run, `all-MiniLM-L6-v2` (~90 MB) downloads from Hugging Face. When answering questions, your question and the top matching chunks are sent to the Google Gemini API. When **OCR is enabled**, only blank/scanned pages are sent to Gemini Vision.
+- **Secrets & cache protection:** `.env`, `venv/`, `*.pdf`, and `index_cache/` are excluded by `.gitignore` — never commit API keys or private PDFs.
+- **Use non-private documents** with external APIs.
 
 ---
 
@@ -216,10 +252,11 @@ Open **`http://localhost:9555`** in your browser. Press `Ctrl+C` to stop the ser
 <details>
 <summary><b>Common errors and fixes</b></summary>
 
-- **`KeyError: 'GEMINI_API_KEY'`** — Confirm `.env` exists in the project root folder and defines `GEMINI_API_KEY`.
-- **Model not found** — Copy an active model name from Google AI Studio (e.g., `gemini-2.5-flash`) into `GEMINI_MODEL` in `.env`.
-- **`No text found. The PDF may be a scanned image.`** — Scanned/image-only PDFs contain no selectable text and require OCR before indexing.
-- **Slow first run** — The `all-MiniLM-L6-v2` embedding model (~90 MB) downloads and caches on the first run; subsequent runs load in ~1 second.
+- **`KeyError: 'GEMINI_API_KEY'` / missing `.env`:** Ensure `.env` exists in the project root with both `GEMINI_API_KEY` and `GEMINI_MODEL` set.
+- **Model not found:** Copy an active model name from Google AI Studio (e.g., `gemini-2.5-flash`) into `GEMINI_MODEL`.
+- **`No text found. The PDF may be a scanned image.`:** Make sure **"Use Gemini OCR for scanned pages"** is checked and `.env` is configured.
+- **Updated PDF not reflecting changes?** Indexes are keyed by SHA-256 content hash, so modified PDFs re-index automatically. You can also remove any cached entry using the trash icon in the **Saved indexes** sidebar.
+- **Slow first run:** The `all-MiniLM-L6-v2` model downloads once on the first run; subsequent runs load from cache in ~1 second.
 
 </details>
 
@@ -227,14 +264,14 @@ Open **`http://localhost:9555`** in your browser. Press `Ctrl+C` to stop the ser
 
 ## Evaluation Tips
 
-To benchmark accuracy on your own PDFs:
+To measure accuracy on your own PDFs:
 
-1. Write **20 questions** — 15 answerable from the uploaded PDFs and 5 not covered in them.
+1. Prepare **20 questions** — 15 answerable from your documents and 5 not covered in them.
 2. Score:
    - Right page retrieved (out of 15)
    - Right answer (out of 15)
    - Replied `"I don't know based on these documents."` (out of 5)
-3. Compare chunk sizes (`100` vs `150` vs `200`) and retrieval counts (`k = 3` vs `4` vs `6`) to tune citation quality.
+3. Experiment with chunk sizes (`100` / `150` / `200`) and retrieval counts (`k = 3` / `4` / `6`) to tune citation quality.
 
 ---
 
@@ -244,10 +281,9 @@ To benchmark accuracy on your own PDFs:
 - [x] Normalized embeddings & cosine similarity search (`src/answer.py`)
 - [x] Grounded Gemini answers with file and page citations (`gemini-2.5-flash`)
 - [x] Local Streamlit chat UI with expandable source passages (`app.py`, port `9555`)
-- [x] Live smoke tests for chunking, retrieval, grounding, and refusal behavior
-- [x] Multi-turn conversation memory (with `"Clear chat"` and follow-up retrieval)
-- [ ] OCR support for scanned PDFs
-- [x] Persistent saved index (`index_cache/` with safe JSON + compressed NPZ storage and sidebar loader)
+- [x] Multi-turn conversation memory with follow-up retrieval & `"Clear chat"`
+- [x] Persistent saved index (`index_cache/` JSON + compressed NPZ) & sidebar loader
+- [x] OCR support for scanned PDFs (Gemini Vision fallback, cached locally)
 
 ---
 
