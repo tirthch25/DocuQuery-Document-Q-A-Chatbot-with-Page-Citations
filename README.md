@@ -139,13 +139,13 @@ All numbers below come from real local runs using `evaluate.py` (`gemini-2.5-fla
 
 ### 1. Live End-to-End Evaluation — `samples/campus_handbook.pdf` (6 pages, 22 questions)
 
-| Metric | Score | Notes |
-| --- | ---: | --- |
-| **Retrieval Hit Rate** | **16 / 16 (100.0%)** | Expected page appeared in top `k = 4` (`size=150, overlap=30`). |
-| **Answer Accuracy** *(facts + verified citation)* | **15 / 16 (93.8%)** | Q10 stated the right answer and `page 3` in prose, but Gemini emitted chunk `[3]` (`page 2`) in `cited_sources`. |
-| **Refusal Accuracy** *(refusal + 0 citations)* | **6 / 6 (100.0%)** | Correctly answered `"I don't know based on these documents."` with `cited_sources = []`. |
+| Metric | Baseline *(size=150, overlap=30, dense)* | Current *(size=100, overlap=20, hybrid, min_score=0.20)* | Notes |
+| --- | ---: | ---: | --- |
+| **Retrieval Hit Rate** | 16 / 16 (100.0%) | **16 / 16 (100.0%)** | Expected page appeared in top `k = 4` (`12` chunks vs `6` baseline). |
+| **Answer Accuracy** *(facts + verified citation)* | 15 / 16 (93.8%) | **16 / 16 (100.0%)** | Baseline Q10 cited chunk `[3]` (`page 2`) instead of `page 3`; current run passed **22/22**. |
+| **Refusal Accuracy** *(refusal + 0 citations)* | 6 / 6 (100.0%) | **6 / 6 (100.0%)** | Correctly answered `"I don't know based on these documents."` with `cited_sources = []`. |
 
-Full JSON output: [`tests/eval_baseline.json`](tests/eval_baseline.json).
+Full JSON reports: [`tests/eval_current.json`](tests/eval_current.json) (current defaults) and [`tests/eval_baseline.json`](tests/eval_baseline.json) (initial baseline).
 
 ### 2. Retrieval Grid Benchmark — 64-Page MIT Mind & Hand Book (`tests/mit_questions.csv`, 16 answerable)
 
@@ -189,7 +189,8 @@ DocuQuery-Document-Q-A-Chatbot-with-Page-Citations/
 │   ├── test_docuquery.py      # 14 offline pytest unit tests
 │   ├── questions.csv          # 22 evaluation questions for campus_handbook.pdf
 │   ├── mit_questions.csv      # 22 evaluation questions for a 64-page handbook benchmark
-│   ├── eval_baseline.json     # Saved live evaluation report
+│   ├── eval_baseline.json     # Saved initial live evaluation report
+│   ├── eval_current.json      # Saved live evaluation report with current defaults
 │   └── eval_mit_hybrid.json   # Saved hybrid retrieval report
 ├── app.py                     # Streamlit UI, progress bar, Saved indexes sidebar & chat
 ├── evaluate.py                # CLI benchmark runner (retrieval, answer, refusal accuracy)
@@ -308,7 +309,7 @@ python evaluate.py --pdf samples/MIT-Mind-and-Handbook-2026-2027.pdf --questions
 ## Limitations
 
 - **Tables, charts & images:** Plain `pypdf` text extraction reads complex multi-column layouts, tables, and embedded charts poorly.
-- **Imperfect answers & citations:** Even with verified passage numbering, the model can occasionally pick the wrong chunk ID (as seen on `campus_handbook.pdf` Q10 above). Always double-check the expanded **`Passages searched`** text.
+- **Imperfect answers & citations:** Even with verified passage numbering (and `16/16` on the latest `campus_handbook.pdf` run), the model can still pick the wrong chunk ID on occasion (as seen on Q10 in the earlier `eval_baseline.json` run). Always double-check the expanded **`Passages searched`** text.
 - **External API privacy:** While the web app runs strictly on `localhost:9555`, questions, top retrieved passages, and low-word/scanned pages (when OCR is enabled) are sent to Google's Gemini API. Use **non-private documents only**.
 - **Score overlap:** Cosine similarity scores for answerable (`0.344–0.815`) and unanswerable (`0.249–0.491`) questions overlap, so a hard score cutoff alone cannot guarantee refusal.
 - **API rate limits:** Free-tier Gemini limits (e.g., 15 requests/minute) slow down batch evaluations and large scanned PDFs.

@@ -220,6 +220,7 @@ def test_build_search_query_and_format_history():
 
 
 def test_rewrite_followup_query_uses_llm_and_falls_back(monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "test-model")
     history = [
         {"role": "user", "content": "What is MIT copyright policy?"},
         {"role": "assistant", "content": "It prohibits unlawful sharing."},
