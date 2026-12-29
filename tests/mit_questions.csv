@@ -1,0 +1,23 @@
+id,question,expected_page,answerable,expected_keywords,notes
+1,What Latin motto does the Mind and Hand Book take its name from?,6,true,Mens et Manus,Printed p. 1
+2,What office centrally maintains records of student misconduct?,12,true,OSCCS,Printed p. 7
+3,What is the purpose of the Good Samaritan Amnesty Policy?,16,true,medical|emergencies,Printed p. 11
+4,Does MIT allow sharing copyrighted material over the campus network?,20,true,prohibits|not,Printed p. 15
+5,Who is designated as MIT's Equal Opportunity Officer?,24,true,Ramona Allen,Printed p. 19
+6,Does MIT prohibit stalking even if it is not sexual in nature?,32,true,prohibited|not sexual,Printed p. 27
+7,Does labeling something as a hack excuse unlawful behavior?,39,true,does not|unlawful,Printed p. 34
+8,What is Intimidation Hazing?,44,true,power imbalance,Printed p. 39
+9,What should students do if their MIT ID card is lost or stolen?,50,true,deactivation|replacement,Printed p. 45
+10,Does MIT prohibit retaliation against good-faith whistleblowers?,50,true,prohibits|retaliat,Printed p. 45
+11,Can students ride personal wheels (PW) inside campus buildings?,59,true,prohibited,Printed p. 54
+12,Who can remove an improperly parked or unsafe personal wheel?,60,true,MIT Police|Parking,Printed p. 55
+13,What sanctions can the Committee on Discipline (COD) impose?,63,true,warning|probation|suspension|expulsion,Printed p. 58
+14,What is the phone number for Safe Ride?,64,true,617-253-2997,Printed p. 59
+15,What is the phone number for Student Mental Health and Counseling Services?,64,true,617-253-2916,Printed p. 59
+16,What is the phone number for the Ombuds Office?,64,true,617-253-5921,Printed p. 59
+17,What is the annual undergraduate tuition fee at MIT for 2026-2027?, ,false,,Not in handbook
+18,What is the Wi-Fi password for MIT campus dormitories?, ,false,,Not in handbook
+19,What are the daily dining hall lunch hours at Next House?, ,false,,Not in handbook
+20,What is the parking fee for bicycles at Stata Center?, ,false,,Not in handbook
+21,What is the minimum GPA required to graduate from Course 6?, ,false,,Not in handbook
+22,Who won the Nobel Prize in Physics at MIT in 2025?, ,false,,Not in handbook

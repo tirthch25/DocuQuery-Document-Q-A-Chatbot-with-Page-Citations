@@ -1,0 +1,404 @@
+{
+  "summary": {
+    "pdf": "samples/campus_handbook.pdf",
+    "questions": "tests/questions.csv",
+    "index_id": "496ed86e273dadc0",
+    "from_cache": true,
+    "chunk_count": 6,
+    "ocr_pages": 0,
+    "size": 150,
+    "overlap": 30,
+    "k": 4,
+    "retrieval_only": false,
+    "retrieval_hit_rate": "16/16",
+    "retrieval_pct": 100.0,
+    "answer_accuracy": "15/16",
+    "answer_pct": 93.8,
+    "refusal_accuracy": "6/6",
+    "refusal_pct": 100.0
+  },
+  "details": [
+    {
+      "id": "1",
+      "type": "answerable",
+      "expected_page": 1,
+      "retrieved_pages": [
+        1,
+        5,
+        3,
+        2
+      ],
+      "retrieval_hit": true,
+      "answer": "The Fall semester begins on September 1 (samples/campus_handbook.pdf, page 1).",
+      "cited_pages": [
+        1
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "2",
+      "type": "answerable",
+      "expected_page": 1,
+      "retrieved_pages": [
+        1,
+        5,
+        2,
+        3
+      ],
+      "retrieval_hit": true,
+      "answer": "Students may add or drop courses without penalty until September 15 (samples/campus_handbook.pdf, page 1).",
+      "cited_pages": [
+        1
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "3",
+      "type": "answerable",
+      "expected_page": 1,
+      "retrieved_pages": [
+        1,
+        6,
+        2,
+        5
+      ],
+      "retrieval_hit": true,
+      "answer": "To earn a Bachelor of Science degree, a student must complete 120 credits (samples/campus_handbook.pdf, page 1).",
+      "cited_pages": [
+        1
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "4",
+      "type": "answerable",
+      "expected_page": 2,
+      "retrieved_pages": [
+        2,
+        1,
+        3,
+        6
+      ],
+      "retrieval_hit": true,
+      "answer": "The minimum attendance required to sit for final exams is 75 percent (samples/campus_handbook.pdf, page 2).",
+      "cited_pages": [
+        2
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "5",
+      "type": "answerable",
+      "expected_page": 2,
+      "retrieved_pages": [
+        2,
+        1,
+        6,
+        5
+      ],
+      "retrieval_hit": true,
+      "answer": "With an approved medical certificate submitted within 5 working days, students may be granted an exemption down to 65 percent attendance (samples/campus_handbook.pdf, page 2).",
+      "cited_pages": [
+        2
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "6",
+      "type": "answerable",
+      "expected_page": 2,
+      "retrieved_pages": [
+        2,
+        1,
+        6,
+        3
+      ],
+      "retrieval_hit": true,
+      "answer": "Students wishing to request exam re-evaluation must apply within 10 days of the result announcement (samples/campus_handbook.pdf, page 2).",
+      "cited_pages": [
+        2
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "7",
+      "type": "answerable",
+      "expected_page": 2,
+      "retrieved_pages": [
+        2,
+        6,
+        1,
+        3
+      ],
+      "retrieval_hit": true,
+      "answer": "The re-evaluation fee is 500 rupees per paper as stated in samples/campus_handbook.pdf on page 2.",
+      "cited_pages": [
+        2
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "8",
+      "type": "answerable",
+      "expected_page": 3,
+      "retrieved_pages": [
+        3,
+        5,
+        4,
+        1
+      ],
+      "retrieval_hit": true,
+      "answer": "Library opening hours on weekdays (Monday to Friday) are 8 AM to 8 PM (samples/campus_handbook.pdf, page 3).",
+      "cited_pages": [
+        3
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "9",
+      "type": "answerable",
+      "expected_page": 3,
+      "retrieved_pages": [
+        3,
+        5,
+        4,
+        1
+      ],
+      "retrieval_hit": true,
+      "answer": "No, the library is closed on Sundays (samples/campus_handbook.pdf, page 3).",
+      "cited_pages": [
+        3
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "10",
+      "type": "answerable",
+      "expected_page": 3,
+      "retrieved_pages": [
+        3,
+        1,
+        2,
+        5
+      ],
+      "retrieval_hit": true,
+      "answer": "Each student may borrow up to 5 books at a time for a period of 14 days (samples/campus_handbook.pdf, page 3).",
+      "cited_pages": [
+        2
+      ],
+      "keywords_ok": true,
+      "page_cited": false,
+      "answer_ok": false
+    },
+    {
+      "id": "11",
+      "type": "answerable",
+      "expected_page": 3,
+      "retrieved_pages": [
+        3,
+        2,
+        5,
+        6
+      ],
+      "retrieval_hit": true,
+      "answer": "The late return fine is 5 rupees per book per day past the due date (samples/campus_handbook.pdf, page 3).",
+      "cited_pages": [
+        3
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "12",
+      "type": "answerable",
+      "expected_page": 4,
+      "retrieved_pages": [
+        4,
+        3,
+        5,
+        1
+      ],
+      "retrieval_hit": true,
+      "answer": "The hostel curfew is 10 PM on weekdays (Sunday through Thursday) and 11 PM on weekends (Friday and Saturday) (samples/campus_handbook.pdf, page 4).",
+      "cited_pages": [
+        4
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "13",
+      "type": "answerable",
+      "expected_page": 4,
+      "retrieved_pages": [
+        4,
+        3,
+        5,
+        2
+      ],
+      "retrieval_hit": true,
+      "answer": "Visitors are allowed only in the hostel common room between 4 PM and 7 PM (samples/campus_handbook.pdf, page 4).",
+      "cited_pages": [
+        4
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "14",
+      "type": "answerable",
+      "expected_page": 5,
+      "retrieved_pages": [
+        5,
+        3,
+        1,
+        6
+      ],
+      "retrieval_hit": true,
+      "answer": "The campus Lost and Found office is located in Administration Block, Room 104 (samples/campus_handbook.pdf, page 5).",
+      "cited_pages": [
+        5
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "15",
+      "type": "answerable",
+      "expected_page": 6,
+      "retrieved_pages": [
+        6,
+        1,
+        2,
+        3
+      ],
+      "retrieval_hit": true,
+      "answer": "Students maintaining a cumulative CGPA of 8.5 or higher qualify for the annual merit scholarship (samples/campus_handbook.pdf, page 6).",
+      "cited_pages": [
+        6
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "16",
+      "type": "answerable",
+      "expected_page": 6,
+      "retrieved_pages": [
+        6,
+        2,
+        5,
+        1
+      ],
+      "retrieval_hit": true,
+      "answer": "The fee to replace a lost or damaged student ID card is 200 rupees (samples/campus_handbook.pdf, page 6).",
+      "cited_pages": [
+        6
+      ],
+      "keywords_ok": true,
+      "page_cited": true,
+      "answer_ok": true
+    },
+    {
+      "id": "17",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        6,
+        1,
+        2,
+        5
+      ],
+      "answer": "I don't know based on these documents.",
+      "cited_pages": [],
+      "refusal_ok": true
+    },
+    {
+      "id": "18",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        5,
+        4,
+        1,
+        3
+      ],
+      "answer": "I don't know based on these documents.",
+      "cited_pages": [],
+      "refusal_ok": true
+    },
+    {
+      "id": "19",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        1,
+        5,
+        6,
+        3
+      ],
+      "answer": "I don't know based on these documents.",
+      "cited_pages": [],
+      "refusal_ok": true
+    },
+    {
+      "id": "20",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        4,
+        1,
+        3,
+        5
+      ],
+      "answer": "I don't know based on these documents.",
+      "cited_pages": [],
+      "refusal_ok": true
+    },
+    {
+      "id": "21",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        4,
+        3,
+        6,
+        2
+      ],
+      "answer": "I don't know based on these documents.",
+      "cited_pages": [],
+      "refusal_ok": true
+    },
+    {
+      "id": "22",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        3,
+        1,
+        2,
+        5
+      ],
+      "answer": "I don't know based on these documents.",
+      "cited_pages": [],
+      "refusal_ok": true
+    }
+  ]
+}

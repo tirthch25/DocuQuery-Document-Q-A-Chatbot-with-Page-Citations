@@ -1,0 +1,272 @@
+{
+  "summary": {
+    "pdf": "samples/MIT-Mind-and-Handbook-2026-2027.pdf",
+    "questions": "tests/mit_questions.csv",
+    "index_id": "272383563c281780",
+    "from_cache": true,
+    "chunk_count": 284,
+    "ocr_pages": 0,
+    "size": 100,
+    "overlap": 20,
+    "k": 4,
+    "hybrid": true,
+    "min_score": 0.2,
+    "retrieval_only": true,
+    "retrieval_hit_rate": "16/16",
+    "retrieval_pct": 100.0
+  },
+  "details": [
+    {
+      "id": "1",
+      "type": "answerable",
+      "expected_page": 6,
+      "retrieved_pages": [
+        6,
+        2,
+        2,
+        1
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "2",
+      "type": "answerable",
+      "expected_page": 12,
+      "retrieved_pages": [
+        12,
+        11,
+        51,
+        56
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "3",
+      "type": "answerable",
+      "expected_page": 16,
+      "retrieved_pages": [
+        16,
+        3,
+        17,
+        17
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "4",
+      "type": "answerable",
+      "expected_page": 20,
+      "retrieved_pages": [
+        20,
+        20,
+        14,
+        7
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "5",
+      "type": "answerable",
+      "expected_page": 24,
+      "retrieved_pages": [
+        24,
+        33,
+        24,
+        33
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "6",
+      "type": "answerable",
+      "expected_page": 32,
+      "retrieved_pages": [
+        36,
+        32,
+        26,
+        25
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "7",
+      "type": "answerable",
+      "expected_page": 39,
+      "retrieved_pages": [
+        39,
+        40,
+        41,
+        40
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "8",
+      "type": "answerable",
+      "expected_page": 44,
+      "retrieved_pages": [
+        44,
+        44,
+        44,
+        43
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "9",
+      "type": "answerable",
+      "expected_page": 50,
+      "retrieved_pages": [
+        50,
+        49,
+        60,
+        49
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "10",
+      "type": "answerable",
+      "expected_page": 50,
+      "retrieved_pages": [
+        50,
+        50,
+        33,
+        19
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "11",
+      "type": "answerable",
+      "expected_page": 59,
+      "retrieved_pages": [
+        58,
+        59,
+        59,
+        59
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "12",
+      "type": "answerable",
+      "expected_page": 60,
+      "retrieved_pages": [
+        60,
+        58,
+        39,
+        51
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "13",
+      "type": "answerable",
+      "expected_page": 63,
+      "retrieved_pages": [
+        15,
+        63,
+        62,
+        17
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "14",
+      "type": "answerable",
+      "expected_page": 64,
+      "retrieved_pages": [
+        60,
+        60,
+        64,
+        63
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "15",
+      "type": "answerable",
+      "expected_page": 64,
+      "retrieved_pages": [
+        64,
+        63,
+        17,
+        23
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "16",
+      "type": "answerable",
+      "expected_page": 64,
+      "retrieved_pages": [
+        60,
+        64,
+        60,
+        63
+      ],
+      "retrieval_hit": true
+    },
+    {
+      "id": "17",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        64,
+        55,
+        55,
+        2
+      ]
+    },
+    {
+      "id": "18",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        59,
+        55,
+        61,
+        59
+      ]
+    },
+    {
+      "id": "19",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        53,
+        54,
+        54,
+        43
+      ]
+    },
+    {
+      "id": "20",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        59,
+        58,
+        58,
+        58
+      ]
+    },
+    {
+      "id": "21",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        55,
+        55,
+        64,
+        64
+      ]
+    },
+    {
+      "id": "22",
+      "type": "unanswerable",
+      "retrieved_pages": [
+        6,
+        53,
+        53,
+        2
+      ]
+    }
+  ]
+}

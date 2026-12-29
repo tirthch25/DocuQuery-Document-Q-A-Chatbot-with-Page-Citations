@@ -1,0 +1,23 @@
+id,question,expected_page,answerable,expected_keywords,notes
+1,When does the Fall semester begin?,1,true,September 1,Calendar start date
+2,What is the deadline to add or drop courses?,1,true,September 15,Add/drop policy
+3,How many total credits are required to graduate?,1,true,120,Graduation requirement
+4,What is the minimum attendance required to sit for final exams?,2,true,75,Standard attendance rule
+5,What is the minimum attendance with an approved medical certificate?,2,true,65,Medical exemption rule
+6,Within how many days must a student apply for exam re-evaluation?,2,true,10,Re-evaluation window
+7,What is the fee for exam re-evaluation per paper?,2,true,500,Re-evaluation fee
+8,What are the library opening hours on weekdays?,3,true,8 AM|8 PM,Weekday library hours
+9,Is the library open on Sundays?,3,true,closed,Sunday library rule
+10,How many books can a student borrow at once and for how many days?,3,true,5|14,Borrowing limit and period
+11,What is the late return fine per book per day in the library?,3,true,5,Library late fine
+12,What is the hostel curfew on weekdays and on weekends?,4,true,10 PM|11 PM,Hostel curfew hours
+13,When are visitors allowed in the hostel common room?,4,true,4 PM|7 PM,Hostel visitor hours
+14,Where is the campus Lost and Found office located?,5,true,104,Lost and found room number
+15,What is the minimum CGPA needed for the merit scholarship?,6,true,8.5,Scholarship threshold
+16,How much does it cost to replace a lost student ID card?,6,true,200,ID card replacement fee
+17,What is the parking fee for bicycles on campus?, ,false,,Not mentioned anywhere in PDF
+18,What is the Wi-Fi password for the student hostel?, ,false,,Not mentioned anywhere in PDF
+19,Who is the current principal of the college?, ,false,,Not mentioned anywhere in PDF
+20,What are the swimming pool opening hours?, ,false,,Not mentioned anywhere in PDF
+21,How much does the annual hostel room rent cost?, ,false,,Not mentioned anywhere in PDF
+22,What is the syllabus for the Data Structures exam?, ,false,,Not mentioned anywhere in PDF

@@ -2,11 +2,14 @@
 .env
 venv/
 __pycache__/
+.pytest_cache/
 *.py[cod]
 
 # Local documents and saved vector indexes
 *.pdf
+!samples/campus_handbook.pdf
 index_cache/
 
 # Local project report/spec (kept local, not pushed)
 REPORT.md
+DOCUQUERY_UPGRADE.md
